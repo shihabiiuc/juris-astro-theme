@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import Icon from '../../components/ui/Icon.astro';
+import AttorneyCard from '../../components/ui/AttorneyCard.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import CTABanner from '../../components/sections/CTABanner.astro';
+import { site } from '../../config/site';
+import sidebarImg from '../../assets/images/pages/practice-sidebar.jpg';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('practiceAreas', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, all: entries } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'practiceAreas'>;
+  all: CollectionEntry<'practiceAreas'>[];
+}
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const { serviceName, featuredImage, featuredImageAlt, excerpt, seoDescription, highlights, icon } = entry.data;
+
+// Attorneys who list this practice area
+const team = (await getCollection('attorneys', ({ data }) => !data.draft))
+  .filter((a) => a.data.practiceAreas.some((ref) => ref.id === entry.id))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const index = all.findIndex((e) => e.id === entry.id);
+const prev = all[(index - 1 + all.length) % all.length];
+const next = all[(index + 1) % all.length];
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: serviceName,
+  description: seoDescription ?? excerpt,
+  serviceType: serviceName,
+  provider: { '@type': 'LegalService', name: site.legalName },
+  areaServed: site.contact.address.region,
+};
+---
+
+<BaseLayout title={serviceName} description={seoDescription ?? excerpt} image={featuredImage} imageAlt={featuredImageAlt} schema={[serviceSchema]}>
+  <PageHero
+    title={serviceName}
+    eyebrow="Practice Area"
+    subtitle={excerpt}
+    image={featuredImage}
+    imageAlt={featuredImageAlt}
+    transitionName={`practice-img-${entry.id}`}
+    breadcrumbs={[{ label: 'Practice Areas', href: '/practice-areas/' }, { label: serviceName }]}
+  />
+
+  <section class="section">
+    <div class="container-page grid gap-14 lg:grid-cols-12">
+      <!-- Main content -->
+      <article class="lg:col-span-8">
+        {
+          highlights.length > 0 && (
+            <ul class="mb-12 grid gap-3 rounded-xl border border-border bg-muted p-6 sm:grid-cols-2">
+              {highlights.map((h) => (
+                <li class="flex items-center gap-3 font-medium">
+                  <Icon name="check-circle" class="size-5 shrink-0 text-primary-strong" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <div class="prose prose-lg prose-juris max-w-none prose-headings:font-serif prose-headings:font-semibold prose-h2:mt-12 prose-a:font-semibold">
+          <Content />
+        </div>
+      </article>
+
+      <!-- Sidebar -->
+      <aside class="space-y-8 lg:col-span-4">
+        <nav aria-label="Practice areas" class="rounded-xl border border-border bg-card p-6">
+          <h2 class="font-serif text-xl font-semibold">All Practice Areas</h2>
+          <ul class="mt-4 space-y-1">
+            {
+              all.map((p) => (
+                <li>
+                  <a
+                    href={`/practice-areas/${p.id}/`}
+                    class:list={[
+                      'flex items-center justify-between gap-3 rounded-md px-4 py-3 text-[15px] font-medium transition-colors',
+                      p.id === entry.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted hover:text-primary-strong',
+                    ]}
+                    aria-current={p.id === entry.id ? 'page' : undefined}
+                  >
+                    <span class="flex items-center gap-3"><Icon name={p.data.icon} class="size-4" />{p.data.serviceName}</span>
+                    <Icon name="chevron-right" class="size-4" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="relative isolate overflow-hidden rounded-xl bg-ink p-8 text-white">
+          <Image src={sidebarImg} alt="" widths={[400, 700]} sizes="400px" class="absolute inset-0 -z-10 size-full object-cover opacity-35" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 to-black/40"></div>
+          <Icon name={icon} class="size-10 text-primary" />
+          <h2 class="mt-6 text-2xl font-semibold">Need help with {serviceName.toLowerCase()}?</h2>
+          <p class="mt-3 text-white/75">Speak with an experienced attorney today. Your first consultation is free and confidential.</p>
+          <a href={site.contact.phoneHref} class="mt-6 flex items-center gap-3 font-serif text-xl font-semibold text-primary">
+            <Icon name="phone" class="size-5" />{site.contact.phone}
+          </a>
+          <a href="/contact/" class="btn btn-primary mt-6 w-full">Request a Consultation</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Prev / next -->
+    <div class="container-page mt-16">
+      <nav aria-label="More practice areas" class="grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
+        <a href={`/practice-areas/${prev.id}/`} class="group flex items-center gap-4 rounded-xl border border-border p-5 transition-colors hover:border-primary">
+          <Icon name="arrow-left" class="size-5 text-primary-strong transition-transform group-hover:-translate-x-1" />
+          <span><span class="block text-xs uppercase tracking-wider text-muted-foreground">Previous</span><span class="font-serif text-lg font-semibold">{prev.data.serviceName}</span></span>
+        </a>
+        <a href={`/practice-areas/${next.id}/`} class="group flex items-center justify-end gap-4 rounded-xl border border-border p-5 text-right transition-colors hover:border-primary">
+          <span><span class="block text-xs uppercase tracking-wider text-muted-foreground">Next</span><span class="font-serif text-lg font-semibold">{next.data.serviceName}</span></span>
+          <Icon name="arrow-right" class="size-5 text-primary-strong transition-transform group-hover:translate-x-1" />
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  {
+    team.length > 0 && (
+      <section class="section bg-muted">
+        <div class="container-page">
+          <SectionHeading align="center" eyebrow="Your Team" title={`${serviceName} attorneys`} />
+          <div class="mt-12 flex flex-wrap justify-center gap-6">
+            {team.map((a) => (
+              <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] xl:w-[calc(25%-1.125rem)]">
+                <AttorneyCard entry={a} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CTABanner />
+</BaseLayout>

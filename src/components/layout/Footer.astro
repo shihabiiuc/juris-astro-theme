@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import { nav, site, formattedAddress } from '../../config/site';
+import Logo from './Logo.astro';
+import Icon from '../ui/Icon.astro';
+
+const practiceAreas = (await getCollection('practiceAreas', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const year = new Date().getFullYear();
+// Top-level pages plus static sub-pages (practice areas have their own column)
+const firmLinks = nav.flatMap((item) => [item, ...(item.children ?? [])]);
+---
+
+<footer class="bg-ink text-ink-foreground">
+  <div class="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12 lg:py-20">
+    <div class="lg:col-span-4">
+      <Logo variant="onDark" class="h-12 w-auto" />
+      <p class="mt-6 max-w-sm text-sm leading-relaxed text-ink-foreground/70">
+        {site.description}
+      </p>
+      <div class="mt-6 flex gap-3">
+        {
+          site.social.map((s) => (
+            <a
+              href={s.href}
+              aria-label={s.label}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex size-10 items-center justify-center rounded-full border border-white/15 text-ink-foreground/80 transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            >
+              <Icon name={s.icon} class="size-4" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="lg:col-span-2">
+      <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.16em] text-primary">Firm</h2>
+      <ul class="mt-5 space-y-3 text-sm">
+        {
+          firmLinks.map((item) => (
+            <li>
+              <a href={item.href} class="text-ink-foreground/70 transition-colors hover:text-primary">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="lg:col-span-3">
+      <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.16em] text-primary">Practice Areas</h2>
+      <ul class="mt-5 space-y-3 text-sm">
+        {
+          practiceAreas.map((pa) => (
+            <li>
+              <a href={`/practice-areas/${pa.id}/`} class="text-ink-foreground/70 transition-colors hover:text-primary">
+                {pa.data.serviceName}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="lg:col-span-3">
+      <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.16em] text-primary">Contact</h2>
+      <ul class="mt-5 space-y-4 text-sm text-ink-foreground/70">
+        <li class="flex gap-3"><Icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-primary" /><address class="not-italic">{formattedAddress}</address></li>
+        <li class="flex gap-3"><Icon name="phone" class="mt-0.5 size-4 shrink-0 text-primary" /><a href={site.contact.phoneHref} class="hover:text-primary">{site.contact.phone}</a></li>
+        <li class="flex gap-3"><Icon name="mail" class="mt-0.5 size-4 shrink-0 text-primary" /><a href={`mailto:${site.contact.email}`} class="break-all hover:text-primary">{site.contact.email}</a></li>
+        <li class="flex gap-3"><Icon name="clock" class="mt-0.5 size-4 shrink-0 text-primary" />{site.contact.hours}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-page flex flex-col gap-3 py-6 text-xs text-ink-foreground/60 md:flex-row md:items-center md:justify-between">
+      <p>&copy; {year} {site.legalName}. All rights reserved.</p>
+      <p class="max-w-2xl md:text-right">
+        Attorney Advertising. The information on this website is for general information only and does not constitute legal
+        advice. Prior results do not guarantee a similar outcome.
+      </p>
+    </div>
+  </div>
+</footer>

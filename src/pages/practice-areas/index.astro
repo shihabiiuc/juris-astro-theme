@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import PracticeCard from '../../components/ui/PracticeCard.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import CTABanner from '../../components/sections/CTABanner.astro';
+import heroImg from '../../assets/images/pages/practice-hero.jpg';
+
+// Archive: automatically lists every non-draft MDX file in src/content/practice-areas/
+const practiceAreas = (await getCollection('practiceAreas', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const description =
+  'Explore the legal services offered by Juris: banking & finance, car accidents, personal injury, family law, capital markets, employment, corporate and dispute resolution.';
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: practiceAreas.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: p.data.serviceName,
+    url: new URL(`/practice-areas/${p.id}/`, Astro.site).href,
+  })),
+};
+---
+
+<BaseLayout title="Practice Areas" description={description} image={heroImg} schema={[itemList]}>
+  <PageHero
+    title="Practice Areas"
+    eyebrow="What We Do"
+    subtitle="Focused expertise across eight core practices — so every client is represented by attorneys who handle matters like theirs every day."
+    image={heroImg}
+    imageAlt="A historic courtroom with wooden benches and chandeliers"
+    breadcrumbs={[{ label: 'Practice Areas' }]}
+  />
+
+  <section class="section">
+    <div class="container-page">
+      <SectionHeading
+        align="center"
+        eyebrow="Our Expertise"
+        title="How we can help you"
+        text="Select a practice area to learn more about our services, our process and the attorneys who lead each team."
+      />
+      <div class="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {practiceAreas.map((entry) => <PracticeCard entry={entry} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+
+  <CTABanner />
+</BaseLayout>

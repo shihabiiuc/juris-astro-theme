@@ -1,0 +1,30 @@
+---
+import type { Testimonial } from '../../data/testimonials';
+import Icon from './Icon.astro';
+import { initials } from '../../lib/text';
+
+interface Props {
+  item: Testimonial;
+  class?: string;
+}
+const { item, class: className } = Astro.props;
+---
+
+<figure class:list={['relative flex h-full flex-col rounded-xl border border-border bg-card p-8 text-card-foreground shadow-sm', className]}>
+  <Icon name="quote" class="absolute right-7 top-7 size-10 text-primary/25" />
+  <div class="flex gap-1 text-primary" role="img" aria-label={`Rated ${item.rating} out of 5`}>
+    {Array.from({ length: item.rating }).map(() => <Icon name="star-filled" class="size-4" />)}
+  </div>
+  <blockquote class="mt-5 flex-1 font-serif text-lg leading-relaxed">
+    <p>“{item.quote}”</p>
+  </blockquote>
+  <figcaption class="mt-7 flex items-center gap-4 border-t border-border pt-6">
+    <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-accent font-serif text-lg font-semibold text-accent-foreground" aria-hidden="true">
+      {initials(item.name)}
+    </span>
+    <span>
+      <span class="block font-semibold">{item.name}</span>
+      <span class="block text-sm text-muted-foreground">{item.context}</span>
+    </span>
+  </figcaption>
+</figure>

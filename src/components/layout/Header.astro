@@ -1,0 +1,227 @@
+---
+import { getCollection } from 'astro:content';
+import { nav, site, type NavLink } from '../../config/site';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from '../ui/Icon.astro';
+
+const path = Astro.url.pathname;
+const matches = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const practiceAreas = (await getCollection('practiceAreas', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const practiceLinks: NavLink[] = practiceAreas.map((pa) => ({
+  label: pa.data.serviceName,
+  href: `/practice-areas/${pa.id}/`,
+  icon: pa.data.icon,
+}));
+
+// Resolve each menu item's dropdown links (static children or the practice-area collection)
+const items = nav.map((item) => {
+  const children = item.practiceAreas ? practiceLinks : (item.children ?? []);
+  return {
+    ...item,
+    children,
+    // Archive link shown at the bottom of the practice-area dropdown
+    footerLink: item.practiceAreas ? { label: 'View all practice areas', href: item.href } : undefined,
+    active: matches(item.href) || children.some((c) => matches(c.href)),
+  };
+});
+---
+
+<header class="sticky top-0 z-50">
+  <!-- Utility bar -->
+  <div class="hidden bg-ink text-ink-foreground md:block">
+    <div class="container-page flex h-10 items-center justify-between text-[13px]">
+      <div class="flex items-center gap-6 text-ink-foreground/80">
+        <span class="inline-flex items-center gap-2"><Icon name="clock" class="size-3.5 text-primary" />{site.contact.hours}</span>
+        <a href={`mailto:${site.contact.email}`} class="inline-flex items-center gap-2 hover:text-primary">
+          <Icon name="mail" class="size-3.5 text-primary" />{site.contact.email}
+        </a>
+      </div>
+      <div class="flex items-center gap-4">
+        {
+          site.social.map((s) => (
+            <a href={s.href} class="text-ink-foreground/70 hover:text-primary" aria-label={s.label} rel="noopener" target="_blank">
+              <Icon name={s.icon} class="size-3.5" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Main navigation -->
+  <div class="border-b border-border bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
+    <nav class="container-page flex h-20 items-center justify-between gap-6" aria-label="Main">
+      <Logo eager class="h-10 w-auto sm:h-11" />
+
+      <ul class="hidden items-center gap-1 lg:flex">
+        {
+          items.map((item) =>
+            item.children.length > 0 ? (
+              <li class="group relative">
+                <a
+                  href={item.href}
+                  class:list={[
+                    'inline-flex items-center gap-1 rounded-md px-3 py-2 text-[15px] font-medium transition-colors hover:text-primary-strong',
+                    item.active ? 'text-primary-strong' : 'text-foreground/80',
+                  ]}
+                  aria-current={matches(item.href) ? 'page' : undefined}
+                  aria-haspopup="true"
+                >
+                  {item.label}
+                  <Icon name="chevron-down" class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
+                </a>
+                <div class="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <ul class="rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-xl">
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          class:list={[
+                            'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
+                            matches(child.href) && 'bg-accent text-accent-foreground',
+                          ]}
+                          aria-current={matches(child.href) ? 'page' : undefined}
+                        >
+                          {child.icon && <Icon name={child.icon} class="size-4 text-primary-strong" />}
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                    {item.footerLink && (
+                      <li class="mt-1 border-t border-border pt-1">
+                        <a href={item.footerLink.href} class="flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold text-primary-strong hover:bg-accent">
+                          {item.footerLink.label} <Icon name="arrow-right" class="size-4" />
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={[
+                    'relative rounded-md px-3 py-2 text-[15px] font-medium transition-colors hover:text-primary-strong',
+                    item.active ? 'text-primary-strong' : 'text-foreground/80',
+                  ]}
+                  aria-current={item.active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+
+      <div class="flex items-center gap-3">
+        <ThemeToggle />
+        <a href="/contact/" class="btn btn-primary hidden sm:inline-flex">Book a Consultation</a>
+        <button
+          type="button"
+          class="inline-flex size-10 items-center justify-center rounded-md border border-border lg:hidden"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Open menu"
+          data-menu-toggle
+        >
+          <Icon name="menu" class="size-5" />
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden border-t border-border bg-background lg:hidden" data-mobile-menu>
+      <div class="container-page max-h-[calc(100dvh-5rem)] overflow-y-auto py-4">
+        <ul class="flex flex-col">
+          {
+            items.map((item) =>
+              item.children.length > 0 ? (
+                <li>
+                  <details class="group" open={item.active}>
+                    <summary class="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-3 font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">
+                      <span class:list={[item.active && 'text-primary-strong']}>{item.label}</span>
+                      <Icon name="chevron-down" class="size-4 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <ul class="mb-2 ml-3 border-l border-border pl-3">
+                      <li>
+                        <a
+                          href={item.href}
+                          class="block rounded-md px-3 py-2 text-sm font-semibold text-primary-strong hover:bg-muted"
+                          aria-current={matches(item.href) ? 'page' : undefined}
+                        >
+                          {item.overviewLabel ?? item.label}
+                        </a>
+                      </li>
+                      {item.children.map((child) => (
+                        <li>
+                          <a
+                            href={child.href}
+                            class:list={[
+                              'block rounded-md px-3 py-2 text-sm hover:bg-muted hover:text-foreground',
+                              matches(child.href) ? 'text-foreground' : 'text-muted-foreground',
+                            ]}
+                            aria-current={matches(child.href) ? 'page' : undefined}
+                          >
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ) : (
+                <li>
+                  <a
+                    href={item.href}
+                    class:list={['block rounded-md px-3 py-3 font-medium hover:bg-muted', item.active && 'text-primary-strong']}
+                    aria-current={item.active ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ),
+            )
+          }
+        </ul>
+        <div class="mt-4 border-t border-border pt-4">
+          <a href="/contact/" class="btn btn-primary w-full">Book a Consultation</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const getEls = () => ({
+    btn: document.querySelector<HTMLButtonElement>('[data-menu-toggle]'),
+    menu: document.querySelector<HTMLElement>('[data-mobile-menu]'),
+  });
+
+  function setMenu(open: boolean) {
+    const { btn, menu } = getEls();
+    if (!btn || !menu) return;
+    menu.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const { btn, menu } = getEls();
+    btn?.addEventListener('click', () => setMenu(!!menu?.classList.contains('hidden')));
+  });
+
+  // Registered once: close the menu with Escape
+  document.addEventListener('keydown', (e) => {
+    const { btn, menu } = getEls();
+    if (e.key === 'Escape' && menu && !menu.classList.contains('hidden')) {
+      setMenu(false);
+      btn?.focus();
+    }
+  });
+</script>

@@ -1,16 +1,197 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import PracticeCard from '../components/ui/PracticeCard.astro';
+import AttorneyCard from '../components/ui/AttorneyCard.astro';
+import TestimonialCard from '../components/ui/TestimonialCard.astro';
+import Stats from '../components/sections/Stats.astro';
+import FAQ from '../components/sections/FAQ.astro';
+import CTABanner from '../components/sections/CTABanner.astro';
+import { site } from '../config/site';
+import { testimonials } from '../data/testimonials';
+import { values } from '../data/stats';
+import { recognitions } from '../data/awards';
+
+import heroImg from '../assets/images/pages/home-hero.jpg';
+import aboutImg from '../assets/images/pages/home-about.jpg';
+import whyImg from '../assets/images/pages/home-why.jpg';
+import faqImg from '../assets/images/pages/faq.jpg';
+
+const practiceAreas = (await getCollection('practiceAreas', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const attorneys = (await getCollection('attorneys', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const featured = testimonials.filter((t) => t.featured).slice(0, 3);
+const years = new Date().getFullYear() - site.foundedYear;
+// Homepage strip shows a shorter list than the Honors & Awards page
+const homeRecognitions = recognitions.filter((r) => !['Legal 500', 'Avvo 10.0 Superb'].includes(r));
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout description={site.description}>
+  <!-- Hero -->
+  <section class="relative isolate overflow-hidden bg-ink">
+    <Image
+      src={heroImg}
+      alt="A grand wood-paneled courtroom"
+      widths={[640, 1024, 1600, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 size-full object-cover"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/70 to-black/20"></div>
+    <div class="container-page pb-40 pt-24 text-white sm:pt-32 lg:pb-52 lg:pt-40">
+      <p class="eyebrow !text-primary">Trusted legal counsel since {site.foundedYear}</p>
+      <h1 class="mt-6 max-w-3xl text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-7xl">
+        Justice pursued with <em class="font-serif italic text-primary">integrity</em> and resolve.
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
+        Juris is a full-service law firm representing individuals, families and businesses. Experienced attorneys, clear
+        advice and relentless advocacy — from the first call to the final verdict.
+      </p>
+      <div class="mt-10 flex flex-col gap-4 sm:flex-row">
+        <a href="/contact/" class="btn btn-primary px-7 py-4">Free Case Evaluation <Icon name="arrow-right" class="size-4" /></a>
+        <a href="/practice-areas/" class="btn btn-ghost-light px-7 py-4">Explore Practice Areas</a>
+      </div>
+      <div class="mt-12 flex items-center gap-4 text-sm text-white/75">
+        <div class="flex gap-0.5 text-primary" aria-hidden="true">
+          {Array.from({ length: 5 }).map(() => <Icon name="star-filled" class="size-4" />)}
+        </div>
+        <span><strong class="text-white">4.9/5</strong> from 500+ client reviews</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats overlap -->
+  <div class="container-page relative z-10 -mt-24 lg:-mt-28">
+    <Stats class="shadow-xl" />
+  </div>
+
+  <!-- About intro -->
+  <section class="section">
+    <div class="container-page grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div class="relative">
+        <Image src={aboutImg} alt="The Juris partners standing together in the firm's office" widths={[480, 720, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-xl object-cover shadow-xl" />
+        <div class="absolute -bottom-8 right-6 rounded-xl bg-primary p-6 text-primary-foreground shadow-xl sm:right-10">
+          <p class="font-serif text-5xl font-semibold leading-none">{years}+</p>
+          <p class="mt-2 text-sm font-medium">Years of trusted<br />legal service</p>
+        </div>
+      </div>
+      <div>
+        <SectionHeading
+          eyebrow="About Juris"
+          title="A modern law firm built on timeless principles"
+          text="For more than two decades our attorneys have guided clients through life-changing moments — a serious injury, a business acquisition, a family transition. We combine big-firm capability with the personal attention of a boutique practice."
+        />
+        <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+          {
+            ['Free initial consultation', 'Direct access to your attorney', 'No fee unless we win*', 'Transparent, fixed-fee options'].map((item) => (
+              <li class="flex items-center gap-3 font-medium">
+                <Icon name="check-circle" class="size-5 shrink-0 text-primary-strong" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-3 text-xs text-muted-foreground">*Applies to contingency-fee injury and accident matters.</p>
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a href="/about/" class="btn btn-primary">Learn More About Us</a>
+          <a href="/attorneys/" class="btn btn-outline">Meet the Attorneys</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practice areas -->
+  <section class="section bg-muted">
+    <div class="container-page">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHeading
+          eyebrow="Practice Areas"
+          title="Comprehensive legal services for every stage of life and business"
+        />
+        <a href="/practice-areas/" class="btn btn-outline shrink-0 self-start lg:self-auto">All Practice Areas <Icon name="arrow-right" class="size-4" /></a>
+      </div>
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {practiceAreas.map((entry) => <PracticeCard entry={entry} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose us -->
+  <section class="section">
+    <div class="container-page grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div class="order-2 lg:order-1">
+        <SectionHeading
+          eyebrow="Why Choose Us"
+          title="Advocates who treat your case like it is the only one"
+          text="When you hire Juris, you get a dedicated team that knows your file, answers your calls and fights for your best outcome."
+        />
+        <div class="mt-10 grid gap-8 sm:grid-cols-2">
+          {
+            values.map((v) => (
+              <div>
+                <span class="inline-flex size-12 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                  <Icon name={v.icon} class="size-6" />
+                </span>
+                <h3 class="mt-4 text-xl font-semibold">{v.title}</h3>
+                <p class="mt-2 text-[15px] leading-relaxed text-muted-foreground">{v.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <div class="order-1 lg:order-2">
+        <Image src={whyImg} alt="Three Juris attorneys seated at a conference table with scales of justice" widths={[480, 720, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/5] w-full rounded-xl object-cover shadow-xl sm:aspect-[4/3] lg:aspect-[4/5]" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Attorneys -->
+  <section class="section bg-muted">
+    <div class="container-page">
+      <SectionHeading
+        align="center"
+        eyebrow="Our Attorneys"
+        title="Meet the people behind the results"
+        text="Seasoned litigators, dealmakers and counselors — each a recognized leader in their field."
+      />
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {attorneys.map((a) => <AttorneyCard entry={a} />)}
+      </div>
+      <div class="mt-12 text-center">
+        <a href="/attorneys/" class="btn btn-primary">View All Attorneys <Icon name="arrow-right" class="size-4" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section">
+    <div class="container-page">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHeading eyebrow="Testimonials" title="What our clients say about us" />
+        <a href="/testimonials/" class="btn btn-outline shrink-0 self-start lg:self-auto">Read More Reviews <Icon name="arrow-right" class="size-4" /></a>
+      </div>
+      <div class="mt-14 grid gap-6 lg:grid-cols-3">
+        {featured.map((t) => <TestimonialCard item={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Recognition strip -->
+  <section class="border-y border-border bg-muted py-10" aria-label="Recognitions">
+    <div class="container-page flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
+      <p class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <Icon name="award" class="size-5 text-primary-strong" /> Recognized by
+      </p>
+      <ul class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+        {homeRecognitions.map((r) => <li class="font-serif text-lg font-semibold text-foreground/60">{r}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <FAQ image={faqImg} imageAlt="An attorney walking through a stone archway" />
+
+  <CTABanner />
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import logoLight from '../../assets/brand/logo.png';
+import logoDark from '../../assets/brand/logo-dark.png';
+import { site } from '../../config/site';
+
+interface Props {
+  class?: string;
+  /** Force the light-on-dark logo (e.g. in the always-dark footer) */
+  variant?: 'auto' | 'onDark';
+  eager?: boolean;
+}
+const { class: className = 'h-11 w-auto', variant = 'auto', eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<a href="/" class="inline-flex shrink-0 items-center" aria-label={`${site.name} — home`}>
+  {
+    variant === 'onDark' ? (
+      <Image src={logoDark} alt={site.name} class={className} height={88} loading={loading} />
+    ) : (
+      <>
+        <Image src={logoLight} alt={site.name} class:list={[className, 'dark:hidden']} height={88} loading={loading} />
+        <Image src={logoDark} alt="" aria-hidden="true" class:list={[className, 'hidden dark:block']} height={88} loading={loading} />
+      </>
+    )
+  }
+</a>

@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import { site } from '../config/site';
+import bgImg from '../assets/images/pages/not-found.jpg';
+
+const links = [
+  { label: 'Practice Areas', href: '/practice-areas/', icon: 'scale' },
+  { label: 'Our Attorneys', href: '/attorneys/', icon: 'users' },
+  { label: 'Contact Us', href: '/contact/', icon: 'mail' },
+];
+---
+
+<BaseLayout title="Page Not Found" description="The page you are looking for could not be found." noindex>
+  <section class="relative isolate flex min-h-[75vh] items-center overflow-hidden bg-ink">
+    <Image src={bgImg} alt="" widths={[800, 1600]} sizes="100vw" loading="eager" class="absolute inset-0 -z-10 size-full object-cover opacity-50" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-black/70 via-black/75 to-black/90"></div>
+    <div class="container-page py-24 text-center text-white">
+      <p class="font-serif text-[7rem] font-semibold leading-none text-primary sm:text-[10rem]">404</p>
+      <h1 class="mt-4 text-3xl font-semibold sm:text-5xl">Objection sustained — this page doesn’t exist.</h1>
+      <p class="mx-auto mt-6 max-w-xl text-lg text-white/75">
+        The page you’re looking for may have been moved, renamed or never entered into the record. Let us help you find your
+        way.
+      </p>
+      <div class="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+        <a href="/" class="btn btn-primary px-7 py-4"><Icon name="arrow-left" class="size-4" />Back to Home</a>
+        <a href={site.contact.phoneHref} class="btn btn-ghost-light px-7 py-4"><Icon name="phone" class="size-4" />{site.contact.phone}</a>
+      </div>
+      <ul class="mx-auto mt-14 grid max-w-2xl gap-4 sm:grid-cols-3">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm font-medium text-white/85 backdrop-blur transition-colors hover:border-primary hover:text-primary">
+                <Icon name={l.icon} class="size-4" />{l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

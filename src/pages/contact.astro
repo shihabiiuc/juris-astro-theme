@@ -1,0 +1,171 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Icon from '../components/ui/Icon.astro';
+import FAQ from '../components/sections/FAQ.astro';
+import { site, formattedAddress } from '../config/site';
+import { faqs } from '../data/faqs';
+
+import heroImg from '../assets/images/pages/contact-hero.jpg';
+import sideImg from '../assets/images/pages/contact-side.jpg';
+
+const practiceAreas = (await getCollection('practiceAreas', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+
+const cards = [
+  { icon: 'phone', title: 'Call Us', lines: [site.contact.phone, site.contact.emergency], href: site.contact.phoneHref },
+  { icon: 'mail', title: 'Email Us', lines: [site.contact.email, 'Reply within one business day'], href: `mailto:${site.contact.email}` },
+  { icon: 'map-pin', title: 'Visit Us', lines: [formattedAddress] },
+  { icon: 'clock', title: 'Office Hours', lines: [site.contact.hours, 'Evenings by appointment'] },
+];
+
+const inputClass =
+  'mt-2 block w-full rounded-md border border-input bg-background px-4 py-3 text-[15px] text-foreground shadow-xs placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/40';
+---
+
+<BaseLayout
+  title="Contact Us"
+  description="Request a free, confidential consultation with Juris Law Group. Call, email or send us a message online."
+  image={heroImg}
+>
+  <PageHero
+    title="Contact Us"
+    eyebrow="Get in Touch"
+    subtitle="Tell us about your situation. A member of our legal team will respond within one business day."
+    image={heroImg}
+    imageAlt="Shelves of leather-bound law books"
+    breadcrumbs={[{ label: 'Contact' }]}
+  />
+
+  <!-- Contact cards -->
+  <section class="container-page relative z-10 -mt-12">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        cards.map((c) => {
+          const Tag = c.href ? 'a' : 'div';
+          return (
+            <Tag href={c.href} class="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-lg transition-colors hover:border-primary">
+              <span class="inline-flex size-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Icon name={c.icon} class="size-5" />
+              </span>
+              <h2 class="mt-5 text-lg font-semibold">{c.title}</h2>
+              <p class="mt-2 break-words font-medium">{c.lines[0]}</p>
+              {c.lines[1] && <p class="mt-1 text-sm text-muted-foreground">{c.lines[1]}</p>}
+            </Tag>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="section">
+    <div class="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <p class="eyebrow">Free Consultation</p>
+        <h2 class="mt-4 text-3xl font-semibold sm:text-4xl">Request a consultation</h2>
+        <p class="mt-4 text-muted-foreground">
+          Fields marked <span class="text-destructive">*</span> are required. Please do not include confidential details until
+          an attorney-client relationship has been established.
+        </p>
+
+        <form action={site.form.action} method={site.form.method} class="mt-10 grid gap-6 sm:grid-cols-2" data-contact-form>
+          <div>
+            <label for="name" class="text-sm font-medium">Full name <span class="text-destructive">*</span></label>
+            <input id="name" name="name" type="text" required autocomplete="name" class={inputClass} placeholder="Jane Doe" />
+          </div>
+          <div>
+            <label for="email" class="text-sm font-medium">Email address <span class="text-destructive">*</span></label>
+            <input id="email" name="email" type="email" required autocomplete="email" class={inputClass} placeholder="jane@example.com" />
+          </div>
+          <div>
+            <label for="phone" class="text-sm font-medium">Phone number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" class={inputClass} placeholder="(555) 000-0000" />
+          </div>
+          <div>
+            <label for="practice" class="text-sm font-medium">Practice area <span class="text-destructive">*</span></label>
+            <select id="practice" name="practice_area" required class={inputClass}>
+              <option value="" disabled selected>Select a practice area</option>
+              {practiceAreas.map((p) => <option value={p.data.serviceName}>{p.data.serviceName}</option>)}
+              <option value="Other">Other / Not sure</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="message" class="text-sm font-medium">How can we help? <span class="text-destructive">*</span></label>
+            <textarea id="message" name="message" rows="6" required class={inputClass} placeholder="Briefly describe your legal matter…"></textarea>
+          </div>
+          <!-- Honeypot field for spam bots (Formspree convention) -->
+          <div class="hidden" aria-hidden="true">
+            <label for="_gotcha">Leave this field empty</label>
+            <input id="_gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="flex items-start gap-3 text-sm text-muted-foreground">
+              <input type="checkbox" name="consent" required class="mt-1 size-4 rounded border-input accent-[var(--primary)]" />
+              <span>
+                I understand that submitting this form does not create an attorney-client relationship and that I should not send
+                confidential information until one is established. <span class="text-destructive">*</span>
+              </span>
+            </label>
+          </div>
+          <div class="sm:col-span-2 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <button type="submit" class="btn btn-primary px-8 py-4">
+              Send Message <Icon name="send" class="size-4" />
+            </button>
+            <p class="text-sm" role="status" aria-live="polite" data-form-status></p>
+          </div>
+        </form>
+      </div>
+
+      <aside class="lg:col-span-5">
+        <div class="relative overflow-hidden rounded-xl">
+          <Image src={sideImg} alt="An attorney at a desk with a gavel in the foreground" widths={[480, 720]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-8 pt-24 text-white">
+            <p class="font-serif text-2xl font-semibold">Need urgent help?</p>
+            <p class="mt-2 text-white/75">{site.contact.emergency}.</p>
+            <a href={site.contact.phoneHref} class="btn btn-primary mt-5"><Icon name="phone" class="size-4" />{site.contact.phone}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <FAQ items={faqs.slice(0, 4)} class="bg-muted" title="Before you contact us" />
+</BaseLayout>
+
+<script>
+  // Progressive enhancement: submit via fetch when JS is available (works with Formspree & similar services).
+  // Without JS, the form falls back to a normal POST.
+  function initContactForm() {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form) return;
+    const status = form.querySelector<HTMLElement>('[data-form-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!status || !button) return;
+      button.disabled = true;
+      status.className = 'text-sm text-muted-foreground';
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, {
+          method: form.method,
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.className = 'text-sm font-medium text-green-700 dark:text-green-400';
+        status.textContent = 'Thank you! Your message has been sent. We will be in touch shortly.';
+      } catch {
+        status.className = 'text-sm font-medium text-destructive';
+        status.textContent = 'Sorry, something went wrong. Please call or email us directly.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', initContactForm);
+</script>

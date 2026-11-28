@@ -1,0 +1,22 @@
+---
+/**
+ * <Callout> — highlight box for MDX content.
+ * Usage in MDX:
+ *   import Callout from '../../components/mdx/Callout.astro';
+ *   <Callout title="Important">Text…</Callout>
+ */
+import Icon from '../ui/Icon.astro';
+interface Props {
+  title?: string;
+  icon?: string;
+}
+const { title, icon = 'shield' } = Astro.props;
+---
+
+<aside class="not-prose my-8 flex gap-4 rounded-xl border border-primary/40 bg-accent p-6 text-accent-foreground">
+  <Icon name={icon} class="mt-0.5 size-6 shrink-0" />
+  <div>
+    {title && <p class="font-serif text-lg font-semibold">{title}</p>}
+    <div class="mt-1 leading-relaxed text-foreground/85"><slot /></div>
+  </div>
+</aside>

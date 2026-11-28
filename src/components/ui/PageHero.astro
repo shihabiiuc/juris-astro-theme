@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  title: string;
+  subtitle?: string;
+  eyebrow?: string;
+  image: ImageMetadata;
+  imageAlt: string;
+  breadcrumbs?: Crumb[];
+  /** Optional view-transition name for the hero image (shared-element morph) */
+  transitionName?: string;
+}
+const { title, subtitle, eyebrow, image, imageAlt, breadcrumbs = [], transitionName } = Astro.props;
+const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, ...breadcrumbs];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, Astro.site ?? Astro.url).href } : {}),
+  })),
+};
+---
+
+<section class="relative isolate overflow-hidden bg-ink">
+  <Image
+    src={image}
+    alt={imageAlt}
+    widths={[640, 1024, 1600, 1920]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    class="absolute inset-0 -z-10 size-full object-cover"
+    transition:name={transitionName}
+  />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-black/30"></div>
+  <div class="container-page py-20 text-white sm:py-24 lg:py-32">
+    {
+      crumbs.length > 1 && (
+        <nav aria-label="Breadcrumb" class="mb-6">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-white/70">
+            {crumbs.map((c, i) => (
+              <li class="flex items-center gap-2">
+                {i > 0 && <Icon name="chevron-right" class="size-3.5" />}
+                {c.href && i < crumbs.length - 1 ? (
+                  <a href={c.href} class="hover:text-primary">{c.label}</a>
+                ) : (
+                  <span aria-current="page" class="text-white">{c.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {eyebrow && <p class="eyebrow !text-primary">{eyebrow}</p>}
+    <h1 class="mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] sm:text-5xl lg:text-6xl">{title}</h1>
+    {subtitle && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{subtitle}</p>}
+    <slot />
+  </div>
+  <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-transparent"></div>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />

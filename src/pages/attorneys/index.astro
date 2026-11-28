@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import AttorneyCard from '../../components/ui/AttorneyCard.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import Stats from '../../components/sections/Stats.astro';
+import CTABanner from '../../components/sections/CTABanner.astro';
+import heroImg from '../../assets/images/pages/attorneys-hero.jpg';
+
+const attorneys = (await getCollection('attorneys', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Our Attorneys"
+  description="Meet the experienced trial lawyers, dealmakers and counselors of Juris Law Group."
+  image={heroImg}
+>
+  <PageHero
+    title="Our Attorneys"
+    eyebrow="The Team"
+    subtitle="Recognized leaders in their fields, united by a commitment to exceptional client service."
+    image={heroImg}
+    imageAlt="Attorneys in discussion in a formal office with an American flag"
+    breadcrumbs={[{ label: 'Attorneys' }]}
+  />
+
+  <section class="section">
+    <div class="container-page">
+      <SectionHeading
+        align="center"
+        eyebrow="Meet the Team"
+        title="Experienced counsel. Personal attention."
+        text="Every client works directly with a lead attorney who knows their matter inside and out."
+      />
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {attorneys.map((a) => <AttorneyCard entry={a} />)}
+      </div>
+      <Stats class="mt-20" />
+    </div>
+  </section>
+
+  <CTABanner title="Ready to talk to an attorney?" />
+</BaseLayout>

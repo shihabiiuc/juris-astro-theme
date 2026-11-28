@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import Icon from '../components/ui/Icon.astro';
+import Stats from '../components/sections/Stats.astro';
+import CTABanner from '../components/sections/CTABanner.astro';
+import { site } from '../config/site';
+import { values } from '../data/stats';
+
+import heroImg from '../assets/images/pages/about-hero.jpg';
+import storyImg from '../assets/images/pages/about-story.jpg';
+import missionImg from '../assets/images/pages/about-mission.jpg';
+import valuesImg from '../assets/images/pages/about-values.jpg';
+import office1 from '../assets/images/pages/about-office-1.jpg';
+import office2 from '../assets/images/pages/about-office-2.jpg';
+import office3 from '../assets/images/pages/about-office-3.jpg';
+import office4 from '../assets/images/pages/about-office-4.jpg';
+
+const milestones = [
+  { year: site.foundedYear, title: 'The firm is founded', text: 'James Whitmore opens Juris with three attorneys and a commitment to client-first advocacy.' },
+  { year: 2006, title: 'Corporate practice launches', text: 'We expand into corporate, banking and capital markets work for growing businesses.' },
+  { year: 2014, title: 'A new home', text: 'Juris moves to its downtown headquarters on Liberty Avenue to serve a growing client base.' },
+  { year: 2021, title: '$500M milestone', text: 'Cumulative recoveries for injured clients surpass half a billion dollars.' },
+  { year: 2026, title: 'Law Firm of the Year', text: 'Recognized nationally for litigation excellence and client service.' },
+];
+
+const gallery = [
+  { src: office1, alt: 'Attorneys meeting with a client around a conference table' },
+  { src: office2, alt: 'A partner reviewing notes with a colleague' },
+  { src: office3, alt: 'An attorney on a call at his desk' },
+  { src: office4, alt: 'An attorney working in the firm library' },
+];
+---
+
+<BaseLayout
+  title="About Us"
+  description="Learn about Juris Law Group — our history, mission, values and the principles that guide how we represent every client."
+  image={heroImg}
+>
+  <PageHero
+    title="About Juris"
+    eyebrow="Our Firm"
+    subtitle="Built on integrity, driven by results, and devoted to the people and businesses we serve."
+    image={heroImg}
+    imageAlt="An elegant law office with arched windows, flags and a wooden desk"
+    breadcrumbs={[{ label: 'About' }]}
+  />
+
+  <!-- Story -->
+  <section class="section">
+    <div class="container-page grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading
+          eyebrow="Our Story"
+          title="Big-firm capability. Boutique-firm care."
+        />
+        <div class="mt-6 space-y-5 text-lg leading-relaxed text-muted-foreground">
+          <p>
+            Juris was founded in {site.foundedYear} on a simple idea: everyone deserves access to exceptional legal counsel — and
+            to be treated as a person, not a case number.
+          </p>
+          <p>
+            Today our team of attorneys, paralegals and staff serves individuals, families and organizations across eight core
+            practice areas. We have grown, but our approach has not changed: listen carefully, advise honestly, and advocate
+            relentlessly.
+          </p>
+        </div>
+        <div class="mt-8 flex items-center gap-4">
+          <span class="inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Icon name="scale" class="size-7" />
+          </span>
+          <div>
+            <p class="font-serif text-lg font-semibold">James Whitmore</p>
+            <p class="text-sm text-muted-foreground">Founding & Managing Partner</p>
+          </div>
+        </div>
+      </div>
+      <Image src={storyImg} alt="The Juris legal team standing together, one holding a law book" widths={[480, 720, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-xl object-cover shadow-xl" />
+    </div>
+    <div class="container-page mt-20">
+      <Stats />
+    </div>
+  </section>
+
+  <!-- Mission & vision -->
+  <section class="section bg-muted">
+    <div class="container-page grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <Image src={missionImg} alt="An attorney advising a client in a bright office overlooking the city" widths={[480, 720, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-xl object-cover shadow-xl" />
+      <div class="grid gap-6">
+        <div class="rounded-xl border border-border bg-card p-8">
+          <span class="inline-flex size-12 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Icon name="target" class="size-6" /></span>
+          <h2 class="mt-5 text-2xl font-semibold">Our Mission</h2>
+          <p class="mt-3 leading-relaxed text-muted-foreground">
+            To deliver clear, strategic and ethical legal counsel that protects our clients’ rights, resolves their problems and
+            helps them move forward with confidence.
+          </p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-8">
+          <span class="inline-flex size-12 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Icon name="eye" class="size-6" /></span>
+          <h2 class="mt-5 text-2xl font-semibold">Our Vision</h2>
+          <p class="mt-3 leading-relaxed text-muted-foreground">
+            To be the most trusted law firm in the communities we serve — known as much for the way we treat people as for the
+            results we achieve.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="section">
+    <div class="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <SectionHeading eyebrow="Core Values" title="The principles behind every case" text="These values guide how we advise, how we advocate and how we work together." />
+        <Image src={valuesImg} alt="An attorney shaking hands with a client across a desk" widths={[480, 720]} sizes="(min-width: 1024px) 40vw, 100vw" class="mt-10 aspect-[4/3] w-full rounded-xl object-cover" />
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:col-span-7">
+        {
+          values.map((v, i) => (
+            <div class="rounded-xl border border-border bg-card p-8 transition-colors hover:border-primary">
+              <span class="font-serif text-sm font-semibold text-primary-strong">{String(i + 1).padStart(2, '0')}</span>
+              <Icon name={v.icon} class="mt-4 size-8 text-primary-strong" />
+              <h3 class="mt-4 text-xl font-semibold">{v.title}</h3>
+              <p class="mt-2 leading-relaxed text-muted-foreground">{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="section bg-muted">
+    <div class="container-page">
+      <SectionHeading align="center" eyebrow="Our Journey" title="Milestones along the way" />
+      <ol class="relative mx-auto mt-14 max-w-3xl border-l-2 border-primary/40 pl-8">
+        {
+          milestones.map((m) => (
+            <li class="relative pb-10 last:pb-0">
+              <span class="absolute -left-[2.6rem] top-1 inline-flex size-5 items-center justify-center rounded-full border-4 border-muted bg-primary" aria-hidden="true" />
+              <p class="font-serif text-2xl font-semibold text-primary-strong">{m.year}</p>
+              <h3 class="mt-1 text-xl font-semibold">{m.title}</h3>
+              <p class="mt-2 text-muted-foreground">{m.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Office gallery -->
+  <section class="section">
+    <div class="container-page">
+      <SectionHeading align="center" eyebrow="Inside Juris" title="Where great advocacy happens" />
+      <div class="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {
+          gallery.map((g, i) => (
+            <Image
+              src={g.src}
+              alt={g.alt}
+              widths={[320, 480, 640]}
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              class:list={['w-full rounded-xl object-cover', i % 2 === 0 ? 'aspect-[3/4]' : 'aspect-[3/4] lg:mt-10']}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CTABanner />
+</BaseLayout>

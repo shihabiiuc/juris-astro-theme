@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import TestimonialCard from '../components/ui/TestimonialCard.astro';
+import Icon from '../components/ui/Icon.astro';
+import CTABanner from '../components/sections/CTABanner.astro';
+import { testimonials } from '../data/testimonials';
+import heroImg from '../assets/images/pages/testimonials-hero.jpg';
+
+const avg = testimonials.reduce((s, t) => s + t.rating, 0) / testimonials.length;
+const [spotlight, ...rest] = testimonials;
+
+// Note: no Review/AggregateRating markup here on purpose. Google does not show
+// star ratings for reviews a business publishes about itself on its own site.
+---
+
+<BaseLayout
+  title="Client Testimonials"
+  description="Read what clients say about working with the attorneys of Juris Law Group."
+  image={heroImg}
+>
+  <PageHero
+    title="Client Testimonials"
+    eyebrow="Client Stories"
+    subtitle="The words of the people we represent mean more to us than any award."
+    image={heroImg}
+    imageAlt="An attorney shaking hands with a client at a meeting table"
+    breadcrumbs={[{ label: 'Testimonials' }]}
+  />
+
+  <section class="section">
+    <div class="container-page">
+      <!-- Spotlight -->
+      <figure class="relative mx-auto max-w-4xl text-center">
+        <Icon name="quote" class="mx-auto size-14 text-primary" />
+        <blockquote class="mt-8 font-serif text-2xl leading-relaxed sm:text-3xl">
+          <p>“{spotlight.quote}”</p>
+        </blockquote>
+        <figcaption class="mt-8">
+          <span class="block font-semibold">{spotlight.name}</span>
+          <span class="block text-sm text-muted-foreground">{spotlight.context}</span>
+        </figcaption>
+      </figure>
+
+      <div class="mx-auto mt-16 flex max-w-xl flex-col items-center gap-2 rounded-xl border border-border bg-muted p-8 text-center">
+        <p class="font-serif text-5xl font-semibold text-primary-strong">{avg.toFixed(1)}</p>
+        <div class="flex gap-1 text-primary" aria-hidden="true">
+          {Array.from({ length: 5 }).map(() => <Icon name="star-filled" class="size-5" />)}
+        </div>
+        <p class="text-sm text-muted-foreground">Average rating from verified client reviews</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-muted">
+    <div class="container-page">
+      <SectionHeading align="center" eyebrow="Reviews" title="More from our clients" />
+      <div class="mt-14 columns-1 gap-6 md:columns-2 lg:columns-3 [&>*]:mb-6 [&>*]:break-inside-avoid">
+        {rest.map((t) => <TestimonialCard item={t} />)}
+      </div>
+      <p class="mx-auto mt-6 max-w-3xl text-center text-xs text-muted-foreground">
+        Testimonials reflect the experiences of individual clients. Every case is different and past results do not guarantee
+        a similar outcome.
+      </p>
+    </div>
+  </section>
+
+  <CTABanner title="Let us write your success story next." />
+</BaseLayout>

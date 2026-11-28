@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import ctaImage from '../../assets/images/pages/cta-library.jpg';
+import { site } from '../../config/site';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Facing a legal challenge? Let’s talk about your options.',
+  text = 'Schedule a free, confidential consultation with an experienced attorney. We respond to every inquiry within one business day.',
+} = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-ink">
+  <Image src={ctaImage} alt="" widths={[800, 1600]} sizes="100vw" class="absolute inset-0 -z-10 size-full object-cover opacity-40" />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/75 to-black/40"></div>
+  <div class="container-page flex flex-col items-start gap-10 py-20 text-white lg:flex-row lg:items-center lg:justify-between lg:py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow !text-primary">Free Consultation</p>
+      <h2 class="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">{title}</h2>
+      <p class="mt-5 text-lg text-white/75">{text}</p>
+    </div>
+    <div class="flex flex-col gap-4 sm:flex-row">
+      <a href="/contact/" class="btn btn-primary px-7 py-4">Book a Consultation <Icon name="arrow-right" class="size-4" /></a>
+      <a href={site.contact.phoneHref} class="btn btn-ghost-light px-7 py-4"><Icon name="phone" class="size-4" />{site.contact.phone}</a>
+    </div>
+  </div>
+</section>

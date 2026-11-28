@@ -1,0 +1,169 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import AttorneyCard from '../../components/ui/AttorneyCard.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import CTABanner from '../../components/sections/CTABanner.astro';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('attorneys', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, all: entries } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'attorneys'>;
+  all: CollectionEntry<'attorneys'>[];
+}
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const areas = await getEntries(d.practiceAreas);
+const others = all.filter((a) => a.id !== entry.id).slice(0, 3);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: d.name,
+  jobTitle: d.role,
+  description: d.shortBio,
+  email: d.email,
+  telephone: d.phone,
+  worksFor: { '@type': 'LegalService', name: site.legalName },
+  alumniOf: d.education,
+  knowsLanguage: d.languages,
+  sameAs: d.linkedin ? [d.linkedin] : undefined,
+};
+
+const facts = [
+  { icon: 'graduation-cap', title: 'Education', items: d.education },
+  { icon: 'scale', title: 'Bar Admissions', items: d.barAdmissions },
+  { icon: 'languages', title: 'Languages', items: d.languages },
+].filter((f) => f.items.length > 0);
+---
+
+<BaseLayout title={`${d.name}, ${d.role}`} description={d.shortBio} image={d.photo} imageAlt={d.photoAlt} type="profile" schema={[personSchema]}>
+  <section class="border-b border-border bg-muted">
+    <div class="container-page py-6">
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <li><a href="/" class="hover:text-primary-strong">Home</a></li>
+          <li aria-hidden="true"><Icon name="chevron-right" class="size-3.5" /></li>
+          <li><a href="/attorneys/" class="hover:text-primary-strong">Attorneys</a></li>
+          <li aria-hidden="true"><Icon name="chevron-right" class="size-3.5" /></li>
+          <li aria-current="page" class="text-foreground">{d.name}</li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-32">
+          <Image
+            src={d.photo}
+            alt={d.photoAlt}
+            widths={[480, 720, 960]}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[4/5] w-full rounded-xl object-cover shadow-xl"
+            transition:name={`attorney-img-${entry.id}`}
+          />
+          <div class="mt-6 space-y-3 rounded-xl border border-border bg-card p-6">
+            {
+              d.phone && (
+                <a href={`tel:${d.phone.replace(/[^+\d]/g, '')}`} class="flex items-center gap-3 hover:text-primary-strong">
+                  <Icon name="phone" class="size-4 text-primary-strong" />{d.phone}
+                </a>
+              )
+            }
+            {
+              d.email && (
+                <a href={`mailto:${d.email}`} class="flex items-center gap-3 break-all hover:text-primary-strong">
+                  <Icon name="mail" class="size-4 text-primary-strong" />{d.email}
+                </a>
+              )
+            }
+            {
+              d.linkedin && (
+                <a href={d.linkedin} target="_blank" rel="noopener" class="flex items-center gap-3 hover:text-primary-strong">
+                  <Icon name="linkedin" class="size-4 text-primary-strong" />LinkedIn profile
+                </a>
+              )
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <p class="eyebrow">{d.role}</p>
+        <h1 class="mt-4 text-4xl font-semibold sm:text-5xl">{d.name}</h1>
+        <p class="mt-6 text-xl leading-relaxed text-muted-foreground">{d.shortBio}</p>
+
+        {
+          d.yearsOfExperience && (
+            <p class="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
+              <Icon name="award" class="size-4" /> {d.yearsOfExperience}+ years of experience
+            </p>
+          )
+        }
+
+        <div class="prose prose-lg prose-juris mt-10 max-w-none prose-headings:font-serif">
+          <Content />
+        </div>
+
+        {
+          areas.length > 0 && (
+            <div class="mt-12">
+              <h2 class="text-2xl font-semibold">Practice Areas</h2>
+              <ul class="mt-5 flex flex-wrap gap-3">
+                {areas.map((a) => (
+                  <li>
+                    <a href={`/practice-areas/${a.id}/`} class="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary-strong">
+                      <Icon name={a.data.icon} class="size-4" />
+                      {a.data.serviceName}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="mt-12 grid gap-6 sm:grid-cols-3">
+          {
+            facts.map((f) => (
+              <div class="rounded-xl border border-border bg-card p-6">
+                <Icon name={f.icon} class="size-6 text-primary-strong" />
+                <h2 class="mt-4 font-sans text-sm font-semibold uppercase tracking-wider">{f.title}</h2>
+                <ul class="mt-3 space-y-2 text-sm text-muted-foreground">
+                  {f.items.map((i) => <li>{i}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="mt-12 flex flex-wrap gap-4">
+          <a href="/contact/" class="btn btn-primary">Schedule a Consultation with {d.name.split(' ')[0]}</a>
+          <a href="/attorneys/" class="btn btn-outline"><Icon name="arrow-left" class="size-4" />All Attorneys</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-muted">
+    <div class="container-page">
+      <SectionHeading align="center" eyebrow="Our Team" title="Other attorneys" />
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {others.map((a) => <AttorneyCard entry={a} />)}
+      </div>
+    </div>
+  </section>
+
+  <CTABanner />
+</BaseLayout>
